@@ -372,7 +372,7 @@ def fig_delong(numeros: dict, saida: Path) -> list[Path]:
 def fig_delong_tabela(numeros: dict, saida: Path) -> list[Path]:
     """A tabela do DeLong (comparação, AUCs, ΔAUC, Z, p bruto, p de Holm e decisão), um bloco por transtorno."""
     fig, eixos = plt.subplots(2, 1, figsize=(LARGURA, 4.3), gridspec_kw=dict(hspace=0.35))
-    larguras = [0.29, 0.08, 0.10, 0.165, 0.075, 0.075, 0.105, 0.11]
+    larguras = [0.31, 0.08, 0.10, 0.165, 0.075, 0.065, 0.095, 0.11]  # soma 1; a 1ª coluna cabe "DTSF+FA vs. KNN (Combined)"
     cabecalho = [exibir(c).replace(" (", "\n(").replace(f"AUC {display_name(PRINCIPAL)}", f"AUC\n{display_name(PRINCIPAL)}").replace("AUC do comparado", "AUC do\ncomparado").replace("Z de DeLong", "Z de\nDeLong").replace("p bruto", "p\nbruto") for c in DELONG_CABECALHO_TXT]
     for ax, d in zip(eixos, DATASETS):
         ax.axis("off")
