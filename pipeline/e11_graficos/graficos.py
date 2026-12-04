@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import matplotlib
@@ -56,7 +57,7 @@ import numpy as np  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.ticker import FuncFormatter, MultipleLocator  # noqa: E402
 from pipeline.avaliacao.metricas import tpr_na_grade  # noqa: E402
-from pipeline.nomes import MODALIDADES_EN, nome_classico  # noqa: E402
+from pipeline.nomes import DISPLAY_NAMES, MODALIDADES_EN, display_name, nome_classico  # noqa: E402
 from pipeline.e11_graficos.delong import CABECALHO as DELONG_CABECALHO_TXT, COMPARADOS as COMPARADOS_DELONG, linhas as delong_linhas  # noqa: E402
 from sklearn.metrics import average_precision_score, precision_recall_curve, roc_curve  # noqa: E402
 
@@ -80,11 +81,19 @@ GRUPOS = [
     ("Clássicos combinados (etapa 08)", [nome_classico(c, "combinado") for c in CLASSIFICADORES]),
     ("LR de 76 bandas (etapa 06)", ["LR_PSD_Absolute", "LR_PSD_Relative"]),
 ]
-NOMES = {"DTSF_FA": "DTSF_FA (principal)", "DTSF": "DTSF (artigo, sem FA)", "DTSF_Lite": "DTSF_Lite",
-         "DTSF_Lite_SpectralOnly": "DTSF_Lite_SpectralOnly", "DTSF_Lite_TemporalOnly": "DTSF_Lite_TemporalOnly",
-         "DTSF_Lite_NoMixup": "DTSF_Lite_NoMixup", "LR_PSD_Absolute": "LR_PSD_Absolute", "LR_PSD_Relative": "LR_PSD_Relative"}
-NOMES |= {nome_classico(c, m): nome_classico(c, m) for c in CLASSIFICADORES for m in MODALIDADES_EN}
-NOMES_CURTOS = NOMES | {"DTSF_FA": "DTSF_FA", "DTSF": "DTSF"}
+# rótulos desenhados nas figuras: o nome exibido (pipeline/nomes.py, DISPLAY_NAMES); as chaves são os identificadores
+NOMES = {m: display_name(m) for m in DISPLAY_NAMES} | {"DTSF_FA": f"{display_name('DTSF_FA')} (principal)",
+                                                       "DTSF": f"{display_name('DTSF')} (artigo, sem FA)"}
+NOMES_CURTOS = NOMES | {"DTSF_FA": display_name("DTSF_FA"), "DTSF": display_name("DTSF")}
+# título de grupo (chave interna de GRUPOS) -> título desenhado
+TITULOS_GRUPOS = {t: t for t, _ in GRUPOS} | {
+    "Ablações do DTSF_Lite (etapa 07)": f"Ablações do {display_name('DTSF_Lite')} (etapa 07)"}
+_IDS_EXIBIDOS = re.compile(r"(?<!\w)(" + "|".join(sorted(map(re.escape, DISPLAY_NAMES), key=len, reverse=True)) + r")(?!\w)")
+
+
+def exibir(texto: str) -> str:
+    """Troca, num texto já montado, cada identificador completo de modelo pelo nome exibido (nunca um pedaço do nome)."""
+    return _IDS_EXIBIDOS.sub(lambda c: display_name(c.group(1)), texto)
 METRICAS_FIG = [("auc", "AUC"), ("acuracia", "Acurácia"), ("precisao", "Precisão"), ("sensibilidade", "Recall"),
                 ("f1", "F1")]
 
@@ -142,7 +151,7 @@ def _linhas(grupos) -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
 
 def _rotulos_y(ax, modelos, titulos, rotulo=nome) -> None:
     ax.set_yticks([y for _, y in modelos] + [y for _, y in titulos])
-    ax.set_yticklabels([rotulo(m) for m, _ in modelos] + [t for t, _ in titulos])
+    ax.set_yticklabels([rotulo(m) for m, _ in modelos] + [TITULOS_GRUPOS[t] for t, _ in titulos])
     for r in ax.get_yticklabels()[len(modelos):]:
         r.set_fontweight("bold")
     ax.set_ylim(min(y for _, y in modelos) - 0.7, 0.7)
@@ -364,10 +373,10 @@ def fig_delong_tabela(numeros: dict, saida: Path) -> list[Path]:
     """A tabela do DeLong (comparação, AUCs, ΔAUC, Z, p bruto, p de Holm e decisão), um bloco por transtorno."""
     fig, eixos = plt.subplots(2, 1, figsize=(LARGURA, 4.3), gridspec_kw=dict(hspace=0.35))
     larguras = [0.29, 0.08, 0.10, 0.165, 0.075, 0.075, 0.105, 0.11]
-    cabecalho = [c.replace(" (", "\n(").replace("AUC DTSF_FA", "AUC\nDTSF_FA").replace("AUC do comparado", "AUC do\ncomparado").replace("Z de DeLong", "Z de\nDeLong").replace("p bruto", "p\nbruto") for c in DELONG_CABECALHO_TXT]
+    cabecalho = [exibir(c).replace(" (", "\n(").replace(f"AUC {display_name(PRINCIPAL)}", f"AUC\n{display_name(PRINCIPAL)}").replace("AUC do comparado", "AUC do\ncomparado").replace("Z de DeLong", "Z de\nDeLong").replace("p bruto", "p\nbruto") for c in DELONG_CABECALHO_TXT]
     for ax, d in zip(eixos, DATASETS):
         ax.axis("off")
-        tabela = ax.table(cellText=delong_linhas(numeros, d), colLabels=cabecalho, colWidths=larguras,
+        tabela = ax.table(cellText=[[exibir(c) for c in linha] for linha in delong_linhas(numeros, d)], colLabels=cabecalho, colWidths=larguras,
                           cellLoc="center", loc="upper center", bbox=[0, 0, 1, 0.82])
         tabela.auto_set_font_size(False)
         tabela.set_fontsize(6.2)
@@ -460,7 +469,7 @@ def _fig_roc_todos(numeros: dict, d: str, saida: Path, base: str) -> list[Path]:
         ax.grid(color="#ebebe8", lw=0.5)
         ax.set_xlabel("1 − especificidade", fontsize=7)
         ax.set_ylabel("Sensibilidade", fontsize=7)
-        ax.set_title(titulo.split(" (")[0], loc="left", fontsize=7.5)
+        ax.set_title(TITULOS_GRUPOS[titulo].split(" (")[0], loc="left", fontsize=7.5)
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), fontsize=5.8, handlelength=2.2, labelspacing=0.3)
     return _gravar(fig, saida / SUPLEMENTARES, base)
 
@@ -669,7 +678,7 @@ DTSF_MODALIDADE = {"temporal": "DTSF_Lite_TemporalOnly", "espectral": "DTSF_Lite
 
 
 def fig_temporal_espectral(numeros: dict, saida: Path) -> list[Path]:
-    familias = [("DTSF_Lite", lambda mod: DTSF_MODALIDADE[mod])] + \
+    familias = [(display_name("DTSF_Lite"), lambda mod: DTSF_MODALIDADE[mod])] + \
                [(c, lambda mod, c=c: nome_classico(c, mod)) for c in CLASSIFICADORES]
     fig, eixos = plt.subplots(2, 1, figsize=(LARGURA, 5.2), gridspec_kw=dict(hspace=0.45))
     largura = 0.26
@@ -748,14 +757,14 @@ def fig_auc_repeticoes(numeros: dict, saida: Path) -> list[Path]:
 UMA_MODALIDADE = [nome_classico(c, m) for m in ("temporal", "espectral") for c in CLASSIFICADORES]
 # (título do grupo, [(comparação "A − B", modelo que dá o marcador, rótulo)])
 GRUPOS_DELTA = [
-    ("Ablações: DTSF_Lite contra", [(f"{REFERENCIA_ABLACOES} − {m}", m, rotulo) for m, rotulo in
-                                    (("DTSF_Lite_SpectralOnly",) * 2, ("DTSF_Lite_TemporalOnly",) * 2, ("DTSF_Lite_NoMixup",) * 2)]),
-    ("Clássicos combinados: DTSF_FA contra", [(f"{PRINCIPAL} − {nome_classico(c, 'combinado')}", nome_classico(c, "combinado"), nome_classico(c, "combinado"))
+    (f"Ablações: {display_name('DTSF_Lite')} contra", [(f"{REFERENCIA_ABLACOES} − {m}", m, display_name(m)) for m in
+                                    ("DTSF_Lite_SpectralOnly", "DTSF_Lite_TemporalOnly", "DTSF_Lite_NoMixup")]),
+    (f"Clássicos combinados: {display_name('DTSF_FA')} contra", [(f"{PRINCIPAL} − {nome_classico(c, 'combinado')}", nome_classico(c, "combinado"), display_name(nome_classico(c, "combinado")))
                                           for c in CLASSIFICADORES]),
-    ("Entre modelos da família DTSF", [("DTSF_FA − DTSF", "DTSF", "DTSF_FA − DTSF (FA)"),
-                       ("DTSF − DTSF_Lite", "DTSF_Lite", "DTSF − DTSF_Lite (tamanho)"),
-                       ("DTSF_FA − DTSF_Lite", "DTSF_Lite", "DTSF_FA − DTSF_Lite")]),
-    ("Clássicos de uma modalidade: DTSF_FA contra", [(f"{PRINCIPAL} − {m}", m, m) for m in UMA_MODALIDADE]),
+    ("Entre modelos da família DTSF", [("DTSF_FA − DTSF", "DTSF", f"{display_name('DTSF_FA')} − {display_name('DTSF')} (FA)"),
+                       ("DTSF − DTSF_Lite", "DTSF_Lite", f"{display_name('DTSF')} − {display_name('DTSF_Lite')} (tamanho)"),
+                       ("DTSF_FA − DTSF_Lite", "DTSF_Lite", f"{display_name('DTSF_FA')} − {display_name('DTSF_Lite')}")]),
+    (f"Clássicos de uma modalidade: {display_name('DTSF_FA')} contra", [(f"{PRINCIPAL} − {m}", m, display_name(m)) for m in UMA_MODALIDADE]),
 ]
 
 
@@ -812,7 +821,7 @@ def fig_barras_classicos(numeros: dict, saida: Path) -> list[Path]:
     fig, eixos = plt.subplots(2, 1, figsize=(LARGURA, 5.6), gridspec_kw=dict(hspace=0.42))
     for ax, d in zip(eixos, DATASETS):
         r = numeros["modelos"][d]
-        x, alturas, ics, cores, rotulos = [0.0], [r[PRINCIPAL]["auc"]], [r[PRINCIPAL]["ic"]], [CORES[0]], ["DTSF_FA"]
+        x, alturas, ics, cores, rotulos = [0.0], [r[PRINCIPAL]["auc"]], [r[PRINCIPAL]["ic"]], [CORES[0]], [display_name(PRINCIPAL)]
         posicao = 0.6
         for j, (modalidade, _) in enumerate(MODALIDADES):
             posicao += 0.6
@@ -831,10 +840,10 @@ def fig_barras_classicos(numeros: dict, saida: Path) -> list[Path]:
         ax.set_ylabel("AUC por pessoa")
         ax.set_xlim(-0.7, x[-1] + 0.7)
         ax.set_title(TITULOS[d], loc="left")
-    legenda = [plt.Rectangle((0, 0), 1, 1, color=CORES[0], label="DTSF_FA")]
+    legenda = [plt.Rectangle((0, 0), 1, 1, color=CORES[0], label=display_name(PRINCIPAL))]
     legenda += [plt.Rectangle((0, 0), 1, 1, color=CORES[j + 1], label=f"Clássicos: {t.lower()}")
                 for j, (_, t) in enumerate(MODALIDADES)]
-    legenda += [Line2D([], [], color=CORES[0], lw=0.8, ls=":", label="AUC do DTSF_FA"),
+    legenda += [Line2D([], [], color=CORES[0], lw=0.8, ls=":", label=f"AUC do {display_name(PRINCIPAL)}"),
                 Line2D([], [], color=TEXTO_2, lw=0.7, ls="--", label="acaso (0,5)")]
     fig.legend(handles=legenda, loc="upper center", bbox_to_anchor=(0.5, 0.045), ncol=3, handlelength=1.4,
                columnspacing=1.6)

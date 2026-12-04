@@ -60,6 +60,7 @@ O `numeros` para com `Divergencia`, sem gravar, se algum número não bater com 
 - As curvas ROC diferenciam os modelos pela cor e pelo tracejado, para a leitura em P&B; a legenda fica embaixo, para não cobrir as curvas.
 - As figuras de barras usam a paleta categórica de referência (azul, laranja, água, amarelo), validada para daltonismo nos pares vizinhos; a legenda ou o eixo nomeia o modelo, e a cor nunca é a única pista. As barras começam em 0, com a linha do acaso em 0,5.
 - Sem título geral, nota de rodapé ou frase explicativa dentro da imagem (desde 04-12-2026): a legenda fica só no `\caption` do LaTeX, para não aparecer duas vezes no texto. Na imagem ficam os eixos, a caixa que nomeia as curvas e os títulos curtos dos painéis (transtorno e n).
+- Nomes de modelo nas figuras (desde 04-12-2026): o texto desenhado usa o nome exibido de `DISPLAY_NAMES` / `display_name()` em [pipeline/nomes.py](../pipeline/nomes.py) (por exemplo, `DTSF_FA` → "DTSF+FA", `DTSF_Lite_NoMixup` → "DTSF-Lite (No Mixup)", `LR_Combined` → "LR (Combined)", `LR_PSD_Absolute` → "LR (Absolute PSD)"). Pastas, arquivos, colunas `modelo`, `numeros.json`, `delong.csv` e `delong.tex` continuam com os identificadores internos.
 - Nenhum identificador de pessoa vai para as figuras nem para `numeros.json`.
 
 ## Leitura
