@@ -46,7 +46,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -244,10 +243,6 @@ def _linhas_limiar(ax, numeros: dict, d: str, posicoes: list[tuple[str, float]],
     ax.grid(color="#ebebe8", lw=0.5, ls="--")
 
 
-NOTA_LIMIAR = ("Média das 10 repetições da validação cruzada, no limiar 0,5, com o paciente como classe positiva. "
-               "O eixo vertical não começa em zero.")
-
-
 def fig_metricas_limiar(numeros: dict, saida: Path) -> list[Path]:
     """Linhas de acurácia, precisão, recall e F1 dos 6 modelos principais, um painel por transtorno."""
     posicoes = [(m, float(i)) for i, m in enumerate(MODELOS_PRINCIPAIS)]
@@ -261,7 +256,6 @@ def fig_metricas_limiar(numeros: dict, saida: Path) -> list[Path]:
     eixos[1].set_ylabel("")
     fig.legend(*eixos[0].get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=4,
                handlelength=2.6, columnspacing=1.8)
-    fig.text(0.5, -0.22, NOTA_LIMIAR, ha="center", va="top", fontsize=6.4, color=TEXTO_2)
     return _gravar(fig, saida / PRINCIPAIS, "p7_metricas_limiar")
 
 
@@ -290,7 +284,6 @@ def fig_metricas_limiar_todos(numeros: dict, saida: Path) -> list[Path]:
                     fontsize=6.2, color=TEXTO_2, clip_on=False)
     fig.legend(*eixos[0].get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=4,
                handlelength=2.6, columnspacing=1.8)
-    fig.text(0.5, -0.07, NOTA_LIMIAR, ha="center", va="top", fontsize=6.4, color=TEXTO_2)
     return _gravar(fig, saida / SUPLEMENTARES, "s11_metricas_limiar_todos")
 
 
@@ -324,9 +317,6 @@ def fig_roc_bootstrap(numeros: dict, saida: Path) -> list[Path]:
                Line2D([], [], color=PRETO, lw=1.8, label="Curva ROC original")]
     fig.legend(handles=legenda, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2, handlelength=2.4,
                columnspacing=1.8, fontsize=7)
-    fig.text(0.5, -0.1, f"Modelo principal ({PRINCIPAL}). Bootstrap estratificado por pessoa, sobre o escore médio nas 10 "
-             "repetições; o IC é o percentil 2,5–97,5 das AUCs das reamostras (o mesmo IC do restante do trabalho).",
-             ha="center", va="top", fontsize=6.4, color=TEXTO_2, wrap=True)
     return _gravar(fig, saida / PRINCIPAIS, "p8_roc_bootstrap_dtsf_fa")
 
 
@@ -363,12 +353,6 @@ def _fig_delong(numeros: dict, d: str, saida: Path) -> list[Path]:
         ax.set_ylabel("Sensibilidade", fontsize=7)
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), fontsize=6.0, handlelength=2.2, labelspacing=0.3)
     eixos.flat[-1].axis("off")
-    nota = (f"Teste de DeLong bicaudal sobre os escores por pessoa (média das 10 repetições). Holm sobre os "
-            f"{len(COMPARADOS_DELONG)} p do transtorno. A validação cruzada viola a independência das pessoas: os p "
-            "são aproximados. Área sombreada: diferença entre as curvas.")
-    eixos.flat[-1].text(0, 0.5, textwrap.fill(nota, 34), ha="left", va="center", fontsize=6.0, color=TEXTO_2,
-                        transform=eixos.flat[-1].transAxes)
-    fig.suptitle(f"Teste de DeLong, {PRINCIPAL} contra os outros modelos principais: {TITULOS[d]}", fontsize=8.2, y=0.96)
     return _gravar(fig, saida / PRINCIPAIS, f"p9_delong_{d.lower()}")
 
 
@@ -397,9 +381,6 @@ def fig_delong_tabela(numeros: dict, saida: Path) -> list[Path]:
                 celula.set_text_props(ha="left")
                 celula._loc = "left"
         ax.set_title(TITULOS[d], loc="left", fontsize=8)
-    fig.text(0.5, 0.01, "DeLong bicaudal; ΔAUC = AUC do DTSF_FA − AUC do outro modelo.\nSignificativo: p ajustado por Holm ≤ 0,05 "
-             "(Holm sobre os 5 p de cada transtorno). p aproximado.", ha="center", va="top",
-             fontsize=6.0, color=TEXTO_2)
     return _gravar(fig, saida / PRINCIPAIS, "p10_delong_tabela")
 
 
@@ -436,11 +417,8 @@ def _fig_roc_pr(numeros: dict, d: str, modelos: list[str], saida: Path, base: st
         ax.set_xlabel(x_rotulo)
         ax.set_ylabel(y_rotulo)
         ax.set_title(titulo, loc="left")
-    fig.suptitle(f"ROC e Precision-Recall dos modelos principais: {TITULOS[d]}", fontsize=8.5, y=0.97)
     fig.legend(handles=legenda, loc="upper center", bbox_to_anchor=(0.5, -0.04), ncol=2, handlelength=2.6,
                columnspacing=1.8, fontsize=6.8, title="AUC por pessoa e AP (average precision)", title_fontsize=6.8)
-    fig.text(0.5, -0.36, f"Linha cinza: acaso (ROC) e prevalência de pacientes, {virgula(prevalencia, 2)} (Precision-Recall).",
-             ha="center", va="top", fontsize=6.4, color=TEXTO_2)
     return _gravar(fig, saida / PRINCIPAIS, base)
 
 
@@ -484,7 +462,6 @@ def _fig_roc_todos(numeros: dict, d: str, saida: Path, base: str) -> list[Path]:
         ax.set_ylabel("Sensibilidade", fontsize=7)
         ax.set_title(titulo.split(" (")[0], loc="left", fontsize=7.5)
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), fontsize=5.8, handlelength=2.2, labelspacing=0.3)
-    fig.suptitle(f"{TITULOS[d]}: AUC por pessoa entre parênteses", fontsize=8.5, y=0.97)
     return _gravar(fig, saida / SUPLEMENTARES, base)
 
 
@@ -493,10 +470,6 @@ def fig_roc_todos(numeros: dict, saida: Path) -> list[Path]:
 
 
 # ---------------------------------------------------------------- perda de treino e de validação do DTSF_FA
-
-NOTA_LOSS = ("Perda de treino: lote com Mixup e dropout. Perda de validação: pessoas do split interno do treino (nunca o "
-             "teste), sem Mixup. As escalas não são diretamente comparáveis.")
-
 
 def _mediana_por_epoca(series: list[list[float]], minimo: int) -> tuple[np.ndarray, np.ndarray]:
     """Mediana, por época, dos folds que ainda treinavam; só nas épocas em que restam `minimo` folds ou mais."""
@@ -543,7 +516,6 @@ def fig_loss_d_fa(numeros: dict, saida: Path) -> list[Path]:
                Line2D([], [], color=TEXTO_2, ls=":", lw=0.9, label="época escolhida (mediana)")]
     fig.legend(handles=legenda, loc="upper center", bbox_to_anchor=(0.5, 0.02), ncol=2, handlelength=2.4,
                columnspacing=1.6)
-    fig.text(0.5, -0.1, NOTA_LOSS, ha="center", va="top", fontsize=6.4, color=TEXTO_2, wrap=True)
     return _gravar(fig, saida / PRINCIPAIS, "p5_loss_dtsf_fa")
 
 
@@ -673,8 +645,6 @@ def fig_confusao_todos(numeros: dict, saida: Path) -> list[Path]:
                 continue
             m = modelos[k]
             _matriz(ax, numeros["modelos"][d][m]["confusao"], NOMES_CURTOS[m], rotulos=True)
-        fig.suptitle(f"{TITULOS[d]}: linhas = classe real, colunas = prevista (C controle, P paciente; limiar 0,5)",
-                     fontsize=7.5, y=0.995)
         caminhos += _gravar(fig, saida / SUPLEMENTARES, f"s2_confusao_{d.lower()}")
     return caminhos
 
@@ -806,7 +776,7 @@ def fig_delta_auc(numeros: dict, saida: Path) -> list[Path]:
         _eixo_virgula(ax, sinal=True)
         ax.grid(axis="x", color="#e6e6e6", lw=0.5, zorder=0)
         ax.set_title(TITULOS[d], loc="left")
-    fig.supxlabel("ΔAUC = AUC(referência) − AUC(comparado), com IC de 95%", fontsize=8, y=0.035)
+    fig.supxlabel("ΔAUC (referência − comparado)", fontsize=8, y=0.035)
     eixos[0].set_yticks([y for _, y in modelos] + [y for _, y in titulos])
     eixos[0].set_yticklabels([rotulo for (_, _, rotulo), _ in modelos] + [t for t, _ in titulos])
     for rotulo in eixos[0].get_yticklabels()[len(modelos):]:

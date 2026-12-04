@@ -126,7 +126,6 @@ def figura_canais(dados: dict, destino: Path) -> None:
                 eixo.set_title(f"{dataset}: {grupo}\n(n = {(pessoas['grupo'] == grupo).sum()})", fontsize=9)
             else:
                 eixo.axis("off")
-    fig.suptitle("|φ| por eletrodo, dois ramos somados (fração; 1/19 = 0,053 seria uniforme)")
     fig.tight_layout()
     fig.savefig(destino, dpi=120)
     plt.close(fig)
