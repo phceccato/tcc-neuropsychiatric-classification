@@ -150,8 +150,10 @@ def _linhas(grupos) -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
 
 
 def _rotulos_y(ax, modelos, titulos, rotulo=nome) -> None:
+    """Rótulos do eixo y; os títulos de grupo saem sem o " (etapa NN)" do fim."""
+    grupo = lambda t: re.sub(r" \(etapa \d+\)$", "", TITULOS_GRUPOS[t])  # noqa: E731
     ax.set_yticks([y for _, y in modelos] + [y for _, y in titulos])
-    ax.set_yticklabels([rotulo(m) for m, _ in modelos] + [TITULOS_GRUPOS[t] for t, _ in titulos])
+    ax.set_yticklabels([rotulo(m) for m, _ in modelos] + [grupo(t) for t, _ in titulos])
     for r in ax.get_yticklabels()[len(modelos):]:
         r.set_fontweight("bold")
     ax.set_ylim(min(y for _, y in modelos) - 0.7, 0.7)
