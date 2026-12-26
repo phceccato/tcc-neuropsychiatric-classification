@@ -1,0 +1,9 @@
+dados/
+outputs/*
+!outputs/10_resultados/
+!outputs/11_graficos/
+artigos/
+venv/
+__pycache__/
+docs/documentos do tcc/
+docs/artigos base/

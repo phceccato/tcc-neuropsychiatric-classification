@@ -1,0 +1,304 @@
+{
+  "semente": 20261108,
+  "commit": "7e6918737b5edbf18ca804f865880c66cef60c21",
+  "limiar_y_pred": 0.5,
+  "modelos": {
+    "SZ/DTSF_FA": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        704769
+      ],
+      "linhas": 280
+    },
+    "SZ/DTSF_Lite": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        80449
+      ],
+      "linhas": 280
+    },
+    "SZ/DTSF": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        702721
+      ],
+      "linhas": 280
+    },
+    "SZ/DTSF_Lite_NoMixup": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        80449
+      ],
+      "linhas": 280
+    },
+    "SZ/DTSF_Lite_SpectralOnly": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        48881
+      ],
+      "linhas": 280
+    },
+    "SZ/DTSF_Lite_TemporalOnly": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        47825
+      ],
+      "linhas": 280
+    },
+    "SZ/LR_Temporal": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "SZ/RF_Temporal": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "SZ/KNN_Temporal": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "SZ/LR_Spectral": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "SZ/RF_Spectral": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "SZ/KNN_Spectral": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "SZ/LR_Combined": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "SZ/RF_Combined": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "SZ/KNN_Combined": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "SZ/LR_PSD_Absolute": {
+      "etapa": "06",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "SZ/LR_PSD_Relative": {
+      "etapa": "06",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 280
+    },
+    "MDD/DTSF_FA": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        704769
+      ],
+      "linhas": 560
+    },
+    "MDD/DTSF_Lite": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        80449
+      ],
+      "linhas": 560
+    },
+    "MDD/DTSF": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        702721
+      ],
+      "linhas": 560
+    },
+    "MDD/DTSF_Lite_NoMixup": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        80449
+      ],
+      "linhas": 560
+    },
+    "MDD/DTSF_Lite_SpectralOnly": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        48881
+      ],
+      "linhas": 560
+    },
+    "MDD/DTSF_Lite_TemporalOnly": {
+      "etapa": "07",
+      "dispositivo": [
+        "cuda"
+      ],
+      "parametros": [
+        47825
+      ],
+      "linhas": 560
+    },
+    "MDD/LR_Temporal": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    },
+    "MDD/RF_Temporal": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    },
+    "MDD/KNN_Temporal": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    },
+    "MDD/LR_Spectral": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    },
+    "MDD/RF_Spectral": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    },
+    "MDD/KNN_Spectral": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    },
+    "MDD/LR_Combined": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    },
+    "MDD/RF_Combined": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    },
+    "MDD/KNN_Combined": {
+      "etapa": "08",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    },
+    "MDD/LR_PSD_Absolute": {
+      "etapa": "06",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    },
+    "MDD/LR_PSD_Relative": {
+      "etapa": "06",
+      "dispositivo": [
+        "cpu"
+      ],
+      "parametros": [],
+      "linhas": 560
+    }
+  },
+  "incompletos": []
+}
