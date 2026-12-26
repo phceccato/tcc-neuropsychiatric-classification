@@ -26,6 +26,7 @@ import argparse
 import json
 import multiprocessing
 import os
+import re
 import time
 from dataclasses import asdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -77,6 +78,21 @@ def conferir_dispositivo(parser: argparse.ArgumentParser, dispositivo: str, past
     if outros:
         parser.error(f"já há tarefas feitas em {sorted(outros)} em {', '.join(map(str, pastas))}; para rodar em "
                      f"{dispositivo}, use outra --saida ou apague as tarefas antigas (não misture CPU e GPU)")
+
+
+def conferir_semente(parser: argparse.ArgumentParser, pastas: list[Path]) -> None:
+    """A retomada pula o que já tem .csv: para se um .json gravado for de outra semente; sem o campo, só avisa."""
+    sem_campo = []
+    for arquivo in (a for p in pastas for a in p.glob("r*_f*.json")):
+        semente = json.loads(arquivo.read_text()).get("semente")
+        repeticao, fold = (int(x) for x in re.findall(r"\d+", arquivo.stem))
+        if semente is None:
+            sem_campo.append(arquivo)
+        elif semente != SEMENTE + 1000 * repeticao + fold:
+            parser.error(f"{arquivo} foi treinado com outra semente; use outra --saida ou mova as tarefas antigas")
+    if sem_campo:
+        print(f"aviso: {len(sem_campo)} tarefas já gravadas não registram a semente e serão reaproveitadas "
+              f"sem conferência (ex.: {sem_campo[0]})", flush=True)
 
 
 def contexto_processos(dispositivo: str):
@@ -167,6 +183,7 @@ def main() -> None:
                if not (Path(args.saida) / d / m / f"r{r}_f{f}.csv").exists()
                or (m in com_checkpoint and not caminho_checkpoint(args.saida_checkpoints, d, m, r, f).exists())]
     conferir_dispositivo(parser, args.dispositivo, [Path(args.saida) / d / m for m in args.modelos for d in args.datasets])
+    conferir_semente(parser, [Path(args.saida) / d / m for m in args.modelos for d in args.datasets])
     print(f"{len(tarefas)} tarefas pendentes ({args.dispositivo})", flush=True)
     with ProcessPoolExecutor(args.processos, initializer=_iniciar, mp_context=contexto_processos(args.dispositivo)) as executor:
         futuros = [executor.submit(rodar_tarefa, d, m, r, f, args.folds, args.saida, args.dispositivo,

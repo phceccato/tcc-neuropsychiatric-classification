@@ -86,7 +86,7 @@ Resultados: docs/07_DTSF.md.
 | Dimensões        | As do artigo (Tabela 1): convoluções de 64 filtros, GRU e fusão de dimensão 128, encoder de 2 blocos com 4 cabeças (702.721 parâmetros; 704.769 com a FA). O `DTSF_Lite` usa 16 filtros, dimensão 32 e 2 cabeças (80.449 parâmetros) |
 | Treino           | A cada época, 60 janelas aceitas sorteadas de cada pessoa de treino; Adam (lr 1e-3, weight decay 1e-4), lotes de 64, BCE com peso de classe; early stopping com paciência 10 na perda por pessoa da validação interna, até 100 épocas                                                                                                                       |
 | Modelos         | `DTSF_FA` (principal: dimensões do artigo + FA), `DTSF` (dimensões do artigo, sem FA), `DTSF_Lite` (dimensões reduzidas, sem FA) e as ablações do `DTSF_Lite`, sem FA: `DTSF_Lite_NoMixup`, `DTSF_Lite_SpectralOnly` e `DTSF_Lite_TemporalOnly` |
-| Frequency Attention | Atenção de canal do FcaNet (XU et al., 2026) sobre o mapa do 1º bloco temporal: 4 grupos de 16 filtros, cada grupo resumido por um componente DCT fixo (0, 35, 70 e 105, os 4 de menor frequência da grade 7 do FcaNet; o TFST-SDKA escolhe 16 componentes pelo desempenho, aqui eles são fixados a priori) → FC(64 → 16) → ReLU → FC(16 → 64) → sigmoid, que reescala cada filtro (docs/07_DTSF.md) |
+| Frequency Attention | Atenção de canal do FcaNet (QIN et al., 2021), como no TFST-SDKA (XU et al., 2026), sobre o mapa do 1º bloco temporal: 4 grupos de 16 filtros, cada grupo resumido por um componente DCT fixo (0, 35, 70 e 105, os 4 de menor frequência da grade 7 do FcaNet; o TFST-SDKA escolhe 16 componentes pelo desempenho, aqui eles são fixados a priori) → FC(64 → 16) → ReLU → FC(16 → 64) → sigmoid, que reescala cada filtro (docs/07_DTSF.md) |
 | Hiperparâmetros | Fixados a priori, sem busca                                                                                                                                                                                                                                                                                                                                       |
 
 ## Baselines clássicos por modalidade
@@ -118,7 +118,7 @@ Lotte et al. (2018) apontam classificadores clássicos, inclusive o Random Fores
 
 **Previsão da pessoa:** média das probabilidades de todas as janelas aceitas sem overlap.
 
-**Exposição a janelas:** os baselines ajustam com 22–25% mais pessoas que o DTSF, que reserva a validação para o early stopping.
+**Exposição a janelas:** os baselines ajustam com 22–28% mais pessoas que o DTSF, que reserva a validação para o early stopping.
 
 **Referência adicional:** regressão logística L2 (C = 1) sobre a média por pessoa de 76 potências de banda (Welch; WELCH, 1967), como em Mumtaz et al. (2017) (docs/06_LR_psd.md). Ela não entra na comparação com o `DTSF_FA`.
 
@@ -167,7 +167,7 @@ As ablações do DTSF são pré-fixadas nas dimensões reduzidas (dimensão 32) 
 | `KNN_Temporal`, `LR_Temporal`, `RF_Temporal` | Clássicos sobre as 475 características temporais | Comparação: ΔAUC e IC contra o `DTSF_FA` |
 | `KNN_Spectral`, `LR_Spectral`, `RF_Spectral` | Clássicos sobre as 1.102 características espectrais | Comparação: ΔAUC e IC contra o `DTSF_FA` |
 
-Todas as comparações são feitas **em cada transtorno separadamente** (SZ × HC e MDD × HC), nas mesmas pessoas e partições, sobre a AUC por pessoa. ΔAUC = AUC(referência) − AUC(outro modelo), com a referência no `DTSF_Lite` nas ablações e no `DTSF_FA` nas demais.
+Todas as comparações são feitas **em cada transtorno separadamente** (SZ × HC e MDD × HC), nas mesmas pessoas e partições, sobre a AUC por pessoa. ΔAUC = AUC(referência) − AUC(outro modelo), com a referência no `DTSF_Lite` nas ablações, no `DTSF` no efeito do tamanho (`DTSF` − `DTSF_Lite`) e no `DTSF_FA` nas demais.
 
 **Análise estatística principal: DeLong com Holm.** O teste de DeLong (DELONG et al., 1988) compara as AUCs de dois modelos por vez, nas mesmas pessoas. O `DTSF_FA` é comparado com os outros 5 modelos principais (`DTSF`, `DTSF_Lite`, `LR_Combined`, `RF_Combined` e `KNN_Combined`), e os 5 p brutos de cada transtorno são ajustados por Holm (HOLM, 1979), com α = 0,05. O teste é bicaudal. A tabela traz as AUCs, o ΔAUC, o Z, o p bruto, o p ajustado e a decisão do Holm (etapa 11, [docs/avaliacao.md](avaliacao.md)).
 
@@ -188,7 +188,7 @@ Todas as comparações são feitas **em cada transtorno separadamente** (SZ × H
 
 ## Resultados
 
-Pendentes da rodada completa com a semente 20261108. Os resultados de cada etapa ficam nos docs da etapa (docs/06_LR_psd.md, docs/07_DTSF.md e docs/08_classicos.md).
+A rodada completa com a semente 20261108 está concluída. Os resultados de cada etapa ficam nos docs da etapa ([06_LR_psd.md](06_LR_psd.md), [07_DTSF.md](07_DTSF.md) e [08_classicos.md](08_classicos.md)); a investigação da [etapa 09](09_investigacao.md) tem seções ainda pendentes.
 
 ## Resumo das pendências
 
@@ -242,8 +242,6 @@ Arquiteturas profundas que fundem informação temporal e espectral já aparecem
 
 ## Referências
 
-BERGER, R. L. Multiparameter hypothesis testing and acceptance sampling. **Technometrics**, v. 24, n. 4, p. 295–300, 1982.
-
 BRADSHAW, T. J. et al. A guide to cross-validation for artificial intelligence in medical imaging. **Radiology: Artificial Intelligence**, v. 5, n. 4, e220232, 2023. DOI: [10.1148/ryai.220232](https://doi.org/10.1148/ryai.220232).
 
 BREIMAN, L. Random forests. **Machine Learning**, v. 45, n. 1, p. 5–32, 2001. DOI: [10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324).
@@ -253,6 +251,8 @@ BROOKSHIRE, G. et al. Data leakage in deep learning studies of translational EEG
 CAWLEY, G. C.; TALBOT, N. L. C. On over-fitting in model selection and subsequent selection bias in performance evaluation. **Journal of Machine Learning Research**, v. 11, p. 2079–2107, 2010.
 
 COVER, T.; HART, P. Nearest neighbor pattern classification. **IEEE Transactions on Information Theory**, v. 13, n. 1, p. 21–27, 1967. DOI: [10.1109/TIT.1967.1053964](https://doi.org/10.1109/TIT.1967.1053964).
+
+DELONG, E. R.; DELONG, D. M.; CLARKE-PEARSON, D. L. Comparing the areas under two or more correlated receiver operating characteristic curves: a nonparametric approach. **Biometrics**, v. 44, n. 3, p. 837–845, 1988.
 
 GRAMFORT, A. et al. MEG and EEG data analysis with MNE-Python. **Frontiers in Neuroscience**, v. 7, art. 267, 2013. DOI: [10.3389/fnins.2013.00267](https://doi.org/10.3389/fnins.2013.00267).
 
@@ -288,6 +288,8 @@ PEDREGOSA, F. et al. Scikit-learn: machine learning in Python. **Journal of Mach
 
 PROBST, P.; WRIGHT, M. N.; BOULESTEIX, A.-L. Hyperparameters and tuning strategies for random forest. **WIREs Data Mining and Knowledge Discovery**, 2019. DOI: [10.1002/widm.1301](https://doi.org/10.1002/widm.1301).
 
+QIN, Z. et al. FcaNet: frequency channel attention networks. In: IEEE/CVF INTERNATIONAL CONFERENCE ON COMPUTER VISION (ICCV), 2021. **Proceedings** \[...\]. p. 763–772.
+
 SCHEINOST, D. et al. Ten simple rules for predictive modeling of individual differences in neuroimaging. **NeuroImage**, v. 193, p. 35–45, 2019. DOI: [10.1016/j.neuroimage.2019.02.057](https://doi.org/10.1016/j.neuroimage.2019.02.057).
 
 SHOEIBI, A. et al. Automatic diagnosis of schizophrenia in EEG signals using CNN-LSTM models. **Frontiers in Neuroinformatics**, v. 15, art. 777977, 2021. DOI: [10.3389/fninf.2021.777977](https://doi.org/10.3389/fninf.2021.777977).
@@ -299,5 +301,7 @@ WANG, K. et al. DTSF: a dual-branch temporal and spectral fusion model with data
 WANG, Y. et al. M-MDD: a multi-task deep learning framework for major depressive disorder diagnosis using EEG. **Neurocomputing**, v. 636, art. 130008, 2025. DOI: [10.1016/j.neucom.2025.130008](https://doi.org/10.1016/j.neucom.2025.130008).
 
 WELCH, P. The use of fast Fourier transform for the estimation of power spectra: a method based on time averaging over short, modified periodograms. **IEEE Transactions on Audio and Electroacoustics**, v. 15, n. 2, p. 70–73, 1967. DOI: [10.1109/TAU.1967.1161901](https://doi.org/10.1109/TAU.1967.1161901).
+
+XU, C.-Y. et al. Major depressive disorder detection via temporal-frequency-spatial transformer with sub-domain knowledge alignment using EEG. **Neural Networks**, v. 193, art. 107965, 2026.
 
 YAN, W. et al. Multi-scale convolutional recurrent neural network for psychiatric disorder identification in resting-state EEG. **Frontiers in Psychiatry**, v. 14, art. 1202049, 2023. DOI: [10.3389/fpsyt.2023.1202049](https://doi.org/10.3389/fpsyt.2023.1202049).

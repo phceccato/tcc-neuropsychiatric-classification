@@ -121,6 +121,11 @@ def _md(r: pd.DataFrame, por_validacao: pd.DataFrame) -> str:
     return "\n".join(linhas) + "\n"
 
 
+def arquivo_folds(folds: Path, exportados: Path) -> Path:
+    """As partições da etapa 05 ou, num clone sem ela, a cópia versionada em outputs/10_resultados."""
+    return folds if folds.exists() else exportados / "folds.csv"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--resultados", type=Path, default=Path("outputs/07_DTSF/resultados"))
@@ -137,7 +142,7 @@ def main() -> None:
     if folds.empty:
         raise SystemExit("sem resultados da etapa 07 nem exportados")
     resumo = resumo_epoca_um(folds, previsoes)
-    por_validacao = fracao_por_validacao(folds, pd.read_csv(args.folds))
+    por_validacao = fracao_por_validacao(folds, pd.read_csv(arquivo_folds(args.folds, args.exportados)))
     args.saida.mkdir(parents=True, exist_ok=True)
     resumo.to_csv(args.saida / "epoca_um.csv", index=False)
     (args.saida / "epoca_um.md").write_text(_md(resumo, por_validacao), encoding="utf-8")

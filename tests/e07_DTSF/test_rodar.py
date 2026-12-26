@@ -125,3 +125,29 @@ def test_tarefa_grava_checkpoint_e_historico_completo(monkeypatch, tmp_path):
     modelo, meta = t.carregar_checkpoint(ck)
     assert meta["melhor_epoca"] == j["melhor_epoca"] and meta["configuracao"]["semente"] == j["semente"]
     assert sum(p.numel() for p in modelo.parameters()) == j["parametros"] == 704_769
+
+
+# ---------- semente gravada ----------
+
+def _json_tarefa(tmp_path, **conteudo):
+    import json
+    pasta = tmp_path / "SZ" / "DTSF"
+    pasta.mkdir(parents=True)
+    json.dump(dict(melhor_epoca=1, **conteudo), open(pasta / "r1_f2.json", "w"))
+    return pasta
+
+
+def test_runner_recusa_retomar_tarefa_de_outra_semente(tmp_path, monkeypatch):
+    import pytest
+    _json_tarefa(tmp_path, semente=1)
+    monkeypatch.setattr("sys.argv", ["rodar", "--saida", str(tmp_path), "--datasets", "SZ"])
+    with pytest.raises(SystemExit):
+        r.main()
+
+
+def test_semente_certa_passa_e_json_sem_semente_so_avisa(tmp_path, capsys):
+    import argparse
+    r.conferir_semente(argparse.ArgumentParser(), [_json_tarefa(tmp_path / "a", semente=r.SEMENTE + 1002)])
+    assert "aviso" not in capsys.readouterr().out
+    r.conferir_semente(argparse.ArgumentParser(), [_json_tarefa(tmp_path / "b")])
+    assert "aviso" in capsys.readouterr().out

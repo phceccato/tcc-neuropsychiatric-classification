@@ -5,7 +5,7 @@ Esta etapa junta as previsões fora do fold de todos os modelos numa pasta versi
 `outputs/10_resultados/` é a única pasta de `outputs/` no git; o resto continua fora (`.gitignore`).
 
 - Código: [pipeline/e10_resultados/exportar.py](../pipeline/e10_resultados/exportar.py)
-- Testes: `tests/e10_resultados/` (5 testes).
+- Testes: `tests/e10_resultados/` (9 testes).
 - Saídas em `outputs/10_resultados/`:
 
 | Arquivo | Conteúdo |
@@ -44,4 +44,4 @@ Com treino, do zero: os dados são públicos e a etapa 00 baixa e confere cada a
 
 ## Execução
 
-A exportação foi feita a partir da rodada oficial em GPU (semente 20261108, commit `7e69187`, todos os modelos completos, `incompletos` vazio no manifesto) e a pasta está versionada. A ordem é `e07_DTSF.rodar`, `e07_DTSF.avaliar`, `e08_classicos.rodar` e `avaliar`, e então o `exportar`, que para com `Divergencia` se o `resumo_dtsf.md` da etapa 07 não existir e deixa `DTSF_FA` e `DTSF` fora (listados como incompletos) se eles não tiverem as 10 repetições. O teste da exportação (`tests/e10_resultados`, 5 testes) usa dados sintéticos.
+A exportação foi feita a partir da rodada oficial em GPU (semente 20261108, commit `7e69187`, do histórico anterior do git, que não está neste repositório, todos os modelos completos, `incompletos` vazio no manifesto) e a pasta está versionada. A ordem é `e07_DTSF.rodar`, `e07_DTSF.avaliar`, `e08_classicos.rodar` e `avaliar`, e então o `exportar`, que para com `Divergencia` se o `resumo_dtsf.md` da etapa 07 não existir e deixa `DTSF_FA` e `DTSF` fora (listados como incompletos) se eles não tiverem as 10 repetições. O teste da exportação (`tests/e10_resultados`, 9 testes) usa dados sintéticos.

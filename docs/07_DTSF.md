@@ -19,7 +19,7 @@ A etapa roda seis modelos ([Modelos](#modelos); identificadores na [Nomenclatura
 
 As ablações derivam do `DTSF_Lite` (dimensões reduzidas, sem FA), e cada uma muda uma coisa só em relação a ele; por isso a comparação é `DTSF_Lite` − ablação. Não há hipóteses a decidir: as comparações são descritivas (ΔAUC com IC de 95%), e o teste estatístico do `DTSF_FA` é o DeLong com Holm, na etapa 11 ([avaliacao.md](avaliacao.md)).
 
-Resultados: pendentes da rodada com a semente 20261108 ([Resultados](#resultados)). A comparação com os baselines clássicos está em [08_classicos.md](08_classicos.md).
+Os resultados da rodada oficial (semente 20261108) estão em [Resultados](#resultados). A comparação com os baselines clássicos está em [08_classicos.md](08_classicos.md).
 
 ## Nomenclatura dos 17 modelos
 
@@ -69,7 +69,7 @@ Todos os identificadores estão em inglês, e são os usados para ler e gravar r
 ```bash
 venv/bin/python -m pipeline.e07_DTSF.dados                                                      # cache a 125 Hz, uma vez
 venv/bin/python -m pipeline.e07_DTSF.dados_dtsf                                                 # cache multibanda, uma vez
-venv/bin/python -m pipeline.e07_DTSF.rodar 2>&1 | tee -a outputs/07_DTSF/log_dtsf.txt                                         # os 6 modelos: 600 treinos (6 × 2 transtornos × 50 folds); retoma
+venv/bin/python -m pipeline.e07_DTSF.rodar 2>&1 | tee -a outputs/07_DTSF/log_dtsf.txt                                         # os 6 modelos: 600 treinos (6 × 2 transtornos × 50 folds); retoma (para se um .json for de outra semente; sem o campo, avisa)
 venv/bin/python -m pipeline.e07_DTSF.avaliar 2>&1 | tee -a outputs/07_DTSF/log_dtsf_avaliar.txt                                                          # resumo_dtsf.md
 ```
 
@@ -146,7 +146,7 @@ Na rodada oficial (GPU), todas as tarefas são treinadas de novo no mesmo dispos
 
 ## Resultados
 
-Rodada oficial feita em GPU (`cuda`), semente 20261108, commit `7e69187` (manifesto da etapa 10): 6 modelos × 2 datasets × 50 treinos, todos completos. O resumo completo é [outputs/10_resultados/resumos/07_DTSF.md](../outputs/10_resultados/resumos/07_DTSF.md). AUC por pessoa [IC 95%] (média da probabilidade fora do fold nas 10 repetições):
+Rodada oficial feita em GPU (`cuda`), semente 20261108, commit `7e69187` (registrado no manifesto da etapa 10; é do histórico anterior do git e não está neste repositório): 6 modelos × 2 datasets × 50 treinos, todos completos. O resumo completo é [outputs/10_resultados/resumos/07_DTSF.md](../outputs/10_resultados/resumos/07_DTSF.md). AUC por pessoa [IC 95%] (média da probabilidade fora do fold nas 10 repetições):
 
 | Modelo | SZ | MDD |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ Rodada oficial feita em GPU (`cuda`), semente 20261108, commit `7e69187` (manife
 | `DTSF_Lite_TemporalOnly` | 0,776 [0,566, 0,939] | 0,941 [0,858, 0,994] |
 | *Referência: só a data de gravação, como escore de paciente* | *0,929* | *0,928* |
 
-- **Referência da data de gravação:** a última linha da tabela é a AUC que um classificador teria só com a data do cabeçalho do EDF ([09_investigacao.md](09_investigacao.md#1-data-de-gravação--diagnóstico), sem IC e sem treino). Na SZ, nenhum modelo da tabela passa dela (o `DTSF_FA` tem 0,852), e no MDD o `DTSF_FA` (0,964) e o `DTSF` (0,962) ficam só um pouco acima (0,928). Como a data separa as classes (na SZ nenhuma das 9 sessões tem as duas), as AUCs dos modelos podem refletir a sessão de gravação, e esta é a limitação central do trabalho (ver [00_proposta-tcc.md](00_proposta-tcc.md), Interpretação).
+- **Referência da data de gravação:** a última linha da tabela é a AUC que um classificador teria só com a data do cabeçalho do EDF ([09_investigacao.md](09_investigacao.md#1-data-de-gravação--diagnóstico), sem IC e sem treino). Na SZ, nenhum modelo da tabela passa dela (o `DTSF_FA` tem 0,852), e no MDD os seis modelos DTSF (0,941 a 0,964) ficam acima dela (0,928), a maioria por pouco. Como a data separa as classes (na SZ nenhuma das 9 sessões tem as duas), as AUCs dos modelos podem refletir a sessão de gravação, e esta é a limitação central do trabalho (ver [00_proposta-tcc.md](00_proposta-tcc.md), Interpretação).
 - **Ordem:** o `DTSF_FA` tem a maior AUC nos dois datasets, mas as diferenças para `DTSF` e `DTSF_Lite` são pequenas (SZ: DTSF_FA − DTSF = +0,015 [+0,000, +0,051], com o `DTSF_FA` melhor em 3 das 10 repetições; MDD: +0,003 [−0,013, +0,019]). Com 14+14 e 29+27 pessoas, não há evidência de que a FA ou o tamanho melhorem o resultado.
 - **Ablações do `DTSF_Lite`:** todos os ΔAUC têm IC que inclui zero. Em SZ, tirar a entrada espectral (`DTSF_Lite_TemporalOnly`, −0,051) e o Mixup (−0,036) são as maiores quedas, e tirar o ramo temporal (`DTSF_Lite_SpectralOnly`) não piora (+0,020 a favor da ablação).
 - **DeLong com Holm** (etapa 11, [11_graficos.md](11_graficos.md)): nenhuma das 10 comparações do `DTSF_FA` é significativa depois do Holm.

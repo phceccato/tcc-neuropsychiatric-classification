@@ -18,6 +18,7 @@ class Passo(NamedTuple):
     modulo: str
     opcoes: tuple[str, ...] = ()
     log: str | None = None
+    requer: str | None = None   # arquivo de entrada; sem ele o passo é pulado, com aviso
 
 
 TREINO = ("dispositivo", "processos")
@@ -34,7 +35,7 @@ ETAPAS = {
     "03": _passos("e03_janelas", "janelas"),
     "04": _passos("e04_features", "psd"),
     "05": _passos("e05_folds", "folds"),
-    "06": _passos("e06_LR_psd", "lr"),
+    "06": _passos("e06_LR_psd", "lr", "checagem_lote"),
     "07": _passos("e07_DTSF", "dados", "dados_dtsf",
                   ("rodar", TREINO, "outputs/07_DTSF/log_dtsf.txt"),
                   ("avaliar", (), "outputs/07_DTSF/log_dtsf_avaliar.txt")),
@@ -46,7 +47,8 @@ ETAPAS = {
                   "relatorio_explicacao", "erros",
                   ("lote", TREINO, "outputs/09_investigacao/log_lote.txt")),
     "10": _passos("e10_resultados", "exportar"),
-    "11": _passos("e11_graficos", "numeros", "graficos", "delong", "sessoes"),
+    "11": _passos("e11_graficos", "numeros", "graficos", "delong",
+                  ("sessoes", (), None, "outputs/02_harmonizacao/manifesto.csv")),
 }
 
 
@@ -78,6 +80,9 @@ def etapa(numero: str, argv: list[str] | None = None) -> None:
     for p in passos:
         opcoes = [x for o in p.opcoes if args.get(o) is not None for x in (f"--{o}", str(args[o]))]
         print(f"\n=== {p.modulo} ===", flush=True)
+        if p.requer and not Path(p.requer).exists():
+            print(f"pulado: falta {p.requer}", flush=True)
+            continue
         codigo = _rodar([sys.executable, "-m", p.modulo, *opcoes], Path(p.log) if p.log else None)
         if codigo:
             sys.exit(codigo)

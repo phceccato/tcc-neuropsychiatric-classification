@@ -77,3 +77,12 @@ def test_carregar_exportados_usa_a_epoca_marcada_como_melhor(tmp_path):
     folds, previsoes = e.carregar_exportados(tmp_path, "DTSF_FA", "cuda")
     assert folds.iloc[0]["melhor_epoca"] == 2 and folds.iloc[0]["dispositivo"] == "cuda"
     assert {"y", "prob"} <= set(previsoes.columns)
+
+
+def test_folds_cai_na_copia_versionada_quando_a_etapa_05_nao_rodou(tmp_path):
+    exportados = tmp_path / "10"
+    exportados.mkdir()
+    (exportados / "folds.csv").write_text("x\n")
+    assert e.arquivo_folds(tmp_path / "nao_existe.csv", exportados) == exportados / "folds.csv"
+    (tmp_path / "folds.csv").write_text("x\n")
+    assert e.arquivo_folds(tmp_path / "folds.csv", exportados) == tmp_path / "folds.csv"

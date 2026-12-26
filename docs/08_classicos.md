@@ -49,7 +49,7 @@ Descritivo, sem rótulos: o desvio do sinal base tem mediana 0,96 (z-score por p
 Feita sem rótulos reais e sem resultados dos baselines.
 - **Inferência:** a validação cruzada viola a independência das pessoas que o DeLong supõe; isso está declarado na proposta e em [avaliacao.md](avaliacao.md).
 - **Janelas:** foi conferido no código e em teste que o sorteio vale só para o ajuste. A validação interna e o teste usam todas as janelas aceitas sem overlap, como no DTSF. A exposição a janelas em relação ao DTSF foi medida reproduzindo o gerador do DTSF. Com 60 por pessoa, os baselines viam ~20% (SZ) e ~54% (MDD) das janelas distintas do DTSF.
-- **150 janelas por pessoa:** os baselines passam a ~51% (SZ) e ~128% (MDD) das janelas distintas do DTSF, com +22–25% de pessoas. Como 46 de 56 pessoas do MDD têm menos de 150 aceitas, entraram pesos por janela, N / (2 · P_c · n_i), no lugar do `class_weight="balanced"`, para cada pessoa e cada classe continuarem pesando igual. Na SZ, os pesos são idênticos ao `class_weight` anterior.
+- **150 janelas por pessoa:** os baselines passam a ~51% (SZ) e ~128% (MDD) das janelas distintas do DTSF, com +22–28% de pessoas. Como 46 de 56 pessoas do MDD têm menos de 150 aceitas, entraram pesos por janela, N / (2 · P_c · n_i), no lugar do `class_weight="balanced"`, para cada pessoa e cada classe continuarem pesando igual. Na SZ, os pesos são idênticos ao `class_weight` anterior.
 
 ## Verificação dos pesos e da comparabilidade
 
@@ -77,6 +77,7 @@ As grades são pequenas e foram fixadas antes de qualquer resultado, para limita
 | MDD | `LR_Temporal` | C = 0,01 (o menor) | 42 |
 | SZ | `KNN_Temporal` | k = 11 (o menor) | 39 |
 | SZ | `KNN_Spectral` | k = 11 (o menor) | 38 |
+| SZ | `KNN_Combined` | k = 11 (o menor) | 27 |
 | MDD | `KNN_Temporal` | k = 101 (o maior) | 32 |
 | MDD | `RF_Temporal` | `min_samples_leaf` = 20 (o maior) | 31 |
 
@@ -90,7 +91,7 @@ Testes em `tests/e08_classicos/`:
 - **características:** dimensões, ordem, valores contra numpy e scipy, senoide conhecida, sinal constante, valores inválidos, correspondência com a STFT do DTSF, alinhamento do cache;
 - **treino:** combinado = temporais e espectrais concatenadas; 150 janelas por pessoa só no ajuste; pesos por pessoa e classe chegando aos três classificadores em todos os ajustes; janelas de previsão independentes do sorteio; cada modelo nas duas tarefas, normalização só nas janelas de ajuste, partes internas disjuntas e com as duas classes, seleção que não muda quando se trocam as características e os rótulos do teste, agregação pela média das janelas sem overlap, reprodutibilidade, saídas separadas das históricas;
 - **avaliação:** comparação pareada (`comparacao_pareada`: Δ, IC e Δ por repetição), resumo gravado só na pasta dos clássicos;
-- **integridade:** o código compartilhado (`pipeline/avaliacao`, `pipeline/e06_LR_psd`, `pipeline/e05_folds`) inalterado.
+- **integridade:** o código compartilhado das métricas (`pipeline/avaliacao`) sem mudanças não commitadas.
 
 ## Resultados
 

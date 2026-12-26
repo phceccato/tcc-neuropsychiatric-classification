@@ -66,7 +66,7 @@ venv/bin/python -m pipeline.e10_resultados     # previsões, métricas e resumos
 venv/bin/python -m pipeline.e11_graficos       # números, gráficos, tabela do DeLong e sessões → outputs/11_graficos/
 ```
 
-A etapa 11 lê `outputs/10_resultados/`, então gera os gráficos em qualquer clone, sem treinar nada (só a linha do tempo das gravações precisa dos dados).
+A etapa 11 lê `outputs/10_resultados/`, então gera os gráficos em qualquer clone, sem treinar nada (só a linha do tempo das gravações precisa dos dados, e é pulada sem eles).
 
 A especificação do experimento está em [docs/00_proposta-tcc.md](docs/00_proposta-tcc.md). Pastas de `docs/` e `outputs/` levam o número da etapa (`01_`…`11_`), e os pacotes de `pipeline/` e `tests/` o mesmo número com o prefixo `e` (`e01_`…), porque um módulo Python não pode começar com dígito; `pipeline/avaliacao` é a biblioteca de métricas usada pelas etapas 06–11 e não tem número. `outputs/` não é versionado, com duas exceções: `outputs/10_resultados/`, com as previsões de todos os modelos, para reproduzir os resultados sem treinar ([docs/10_resultados.md](docs/10_resultados.md)), e `outputs/11_graficos/`, com os gráficos principais e suplementares ([docs/11_graficos.md](docs/11_graficos.md)).
 

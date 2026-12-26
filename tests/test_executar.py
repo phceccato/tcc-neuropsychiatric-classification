@@ -59,3 +59,17 @@ def test_log_acumula_a_saida(tmp_path, capfd):
     comando = [ex.sys.executable, "-c", "print('oi')"]
     assert ex._rodar(comando, log) == 0 and ex._rodar(comando, log) == 0
     assert log.read_text() == "oi\noi\n" and capfd.readouterr().out == "oi\noi\n"
+
+
+def test_etapa_06_roda_a_lr_e_a_checagem_por_sessao(monkeypatch):
+    chamadas = _capturar(monkeypatch)
+    ex.etapa("06", [])
+    assert [m.rsplit(".", 1)[1] for m, _, _ in chamadas] == ["lr", "checagem_lote"]
+
+
+def test_passo_sem_o_arquivo_que_exige_e_pulado(monkeypatch, tmp_path, capsys):
+    chamadas = _capturar(monkeypatch)
+    monkeypatch.chdir(tmp_path)                       # clone sem os dados: não há manifesto da etapa 02
+    ex.etapa("11", [])
+    assert [m.rsplit(".", 1)[1] for m, _, _ in chamadas] == ["numeros", "graficos", "delong"]
+    assert "pulado" in capsys.readouterr().out
